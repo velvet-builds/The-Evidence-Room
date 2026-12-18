@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE EVIDENCE ROOM — AI Detective Learning Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Special+Elite&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">DEPT. OF DEDUCTION</div>
+        <h1 class="brand-title">THE EVIDENCE<br />ROOM</h1>
+        <p class="brand-sub">Classified Syllabus Division</p>
+      </div>
+
+      <nav class="nav-list" aria-label="Headquarters Navigation">
+        <button class="nav-btn active" data-screen="hq">
+          <span class="nav-code">01</span>
+          <span>Detective HQ</span>
+        </button>
+        <button class="nav-btn" data-screen="upload">
+          <span class="nav-code">02</span>
+          <span>Upload Your Evidence</span>
+        </button>
+        <button class="nav-btn" data-screen="creation" id="nav-creation">
+          <span class="nav-code">03</span>
+          <span>Case Creation</span>
+        </button>
+        <div class="nav-divider">ACTIVE DOSSIER</div>
+        <button class="nav-btn case-dep" data-screen="crime-scene" disabled>
+          <span class="nav-code">04</span>
+          <span>Crime Scene</span>
+        </button>
+        <button class="nav-btn case-dep" data-screen="suspect-board" disabled>
+          <span class="nav-code">05</span>
+          <span>Suspect Board</span>
+        </button>
+        <button class="nav-btn case-dep" data-screen="interrogation" disabled>
+          <span class="nav-code">06</span>
+          <span>Interrogation Room</span>
+        </button>
+        <button class="nav-btn case-dep" data-screen="archive" disabled>
+          <span class="nav-code">07</span>
+          <span>Evidence Archive</span>
+        </button>
+        <button class="nav-btn case-dep" data-screen="report" disabled>
+          <span class="nav-code">08</span>
+          <span>Final Case Report</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="provider-pill" id="provider-status">Checking AI Bureau...</div>
+        <button class="btn-ghost-sm" id="btn-ai-settings" style="display: none;">⚙ Configure AI Key</button>
+        <div class="sidebar-actions">
+          <button class="btn-ghost-sm" id="btn-new-case-sidebar">+ New Case</button>
+          <button class="btn-ghost-sm danger" id="btn-reset-case-sidebar" disabled>Reset Case</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="workspace">
+      <!-- TOP STATUS BAR -->
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+        <div class="topbar-case-info" id="topbar-case-info">
+          <span class="stamp-mini">NO ACTIVE CASE</span>
+          <span class="topbar-title">Upload your notes to open a classified investigation</span>
+        </div>
+        <div class="topbar-metrics" id="topbar-metrics" style="display: none;">
+          <div class="metric-chip">
+            <span class="metric-label">ACCURACY</span>
+            <span class="metric-val" id="top-accuracy">100%</span>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-label">EVIDENCE</span>
+            <span class="metric-val" id="top-evidence">0/0</span>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-label">CASE PROGRESS</span>
+            <span class="metric-val" id="top-progress">0%</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SCREEN CONTAINER -->
+      <main class="screens">
+
+        <!-- 1. DETECTIVE HEADQUARTERS -->
+        <section class="screen active" id="screen-hq">
+          <div class="hero-dossier">
+            <div class="stamp-classified">TOP SECRET // SYLLABUS CRIME UNIT</div>
+            <h2>Welcome back, Detective.</h2>
+            <p class="lead-text">
+              Your syllabus is the crime scene. Your notes are the evidence. Upload any chapter—PDF, DOCX, TXT, or photographed pages—and our Bureau will reconstruct the entire chapter into an interactive mystery where every answer unlocks suspects, hidden connections, and contradictions.
+            </p>
+            <div class="hq-cta-row">
+              <button class="btn-primary" id="btn-hq-start">Open New Investigation</button>
+              <button class="btn-secondary" id="btn-hq-resume" style="display: none;">Resume Active Interrogation</button>
+            </div>
+          </div>
+
+          <div class="hq-grid">
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3>Investigation Protocol</h3>
+                <span class="tag-typewriter">FIELD MANUAL</span>
+              </div>
+              <ol class="protocol-list">
+                <li><strong>Submit Notes:</strong> Upload textbooks, handwritten page photos, DOCX summaries, or PDFs.</li>
+                <li><strong>Case Synthesis:</strong> Every fact, formula, exception, and relationship becomes a suspect, alibi, or clue.</li>
+                <li><strong>Interrogate One Lead at a Time:</strong> Progress from Level 1 identification to Level 5 contradiction hunting.</li>
+                <li><strong>Crack the Final Verdict:</strong> Expose the culprit using genuine syllabus reasoning to unlock your Case Report.</li>
+              </ol>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3>Saved Case Dossiers</h3>
+                <span class="tag-typewriter" id="saved-count-tag">0 FILES</span>
+              </div>
+              <div id="saved-cases-list" class="saved-cases-list">
+                <p class="muted-empty">No closed or active dossiers found yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. UPLOAD YOUR EVIDENCE -->
+        <section class="screen" id="screen-upload">
+          <div class="screen-head">
+            <span class="eyebrow">INTAKE DESK // EVIDENCE SUBMISSION</span>
+            <h2>Upload Your Evidence</h2>
+            <p>Submit PDF, DOCX, TXT, or photographed note pages (PNG, JPG, WEBP). Every detail is analyzed page by page.</p>
+          </div>
+
+          <div id="standalone-key-banner" class="alert-box warn" style="display: none;">
+            <strong>Zero-Install Browser Mode:</strong> Add a free Google Gemini API key (or OpenAI/Claude key) so your browser can analyze notes directly without installing Node.js.
+            <button type="button" class="link-btn" id="btn-banner-open-key" style="margin-left: 8px;">Configure AI Key</button>
+          </div>
+
+          <div class="upload-layout">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" hidden />
+              <div class="dropzone-icon">📁</div>
+              <h3>Drop Case Notes Here</h3>
+              <p>or <button type="button" class="link-btn" id="browse-btn">browse files from your device</button></p>
+              <span class="dropzone-hint">Supports multi-page PDFs, DOCX, TXT, and page images (max 12 files, 20MB each)</span>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3>Case Intake Parameters</h3>
+                <span class="tag-typewriter">OPTIONAL</span>
+              </div>
+              <div class="form-group">
+                <label for="subject-hint">Subject / Chapter Title</label>
+                <input type="text" id="subject-hint" placeholder="e.g., Biology — Cell Organelles, or History — Revolt of 1857" />
+              </div>
+              <div class="form-group">
+                <label for="exam-focus">Exam / Curriculum Focus</label>
+                <input type="text" id="exam-focus" placeholder="e.g., NCERT Class 10 Board Exam, AP Chemistry, University Finals" />
+              </div>
+
+              <div class="staged-files-wrap">
+                <div class="staged-header">
+                  <span>Staged Evidence Files (<span id="staged-count">0</span>)</span>
+                  <button type="button" class="btn-ghost-sm" id="clear-files-btn">Clear All</button>
+                </div>
+                <ul id="staged-files-list" class="staged-files-list">
+                  <li class="muted-empty">No files staged yet.</li>
+                </ul>
+              </div>
+
+              <div id="upload-error-box" class="alert-box error" style="display: none;"></div>
+              <button class="btn-primary full-width" id="btn-analyze-upload" disabled>
+                Analyze Notes &amp; Build Mystery Case
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CASE CREATION -->
+        <section class="screen" id="screen-creation">
+          <div class="screen-head">
+            <span class="eyebrow">FORENSIC SYNTHESIS LABORATORY</span>
+            <h2>Constructing Your Investigation</h2>
+            <p>Do not close this tab while the Bureau transforms your notes into a living mystery.</p>
+          </div>
+
+          <div class="creation-board">
+            <div class="creation-steps">
+              <div class="c-step" id="c-step-1">
+                <div class="step-dot">01</div>
+                <div class="step-body">
+                  <h4>Reading Uploaded Notes Page-by-Page</h4>
+                  <p>Extracting text layers, images, and verifying readability across pages.</p>
+                </div>
+                <span class="step-state">PENDING</span>
+              </div>
+              <div class="c-step" id="c-step-2">
+                <div class="step-dot">02</div>
+                <div class="step-body">
+                  <h4>Building Hidden Knowledge Database</h4>
+                  <p>Cataloguing facts, definitions, formulas, relationships, traps, and NCERT exam points.</p>
+                </div>
+                <span class="step-state">PENDING</span>
+              </div>
+              <div class="c-step" id="c-step-3">
+                <div class="step-dot">03</div>
+                <div class="step-body">
+                  <h4>Casting Suspects, Motives &amp; Contradictions</h4>
+                  <p>Converting syllabus concepts into suspects, hidden connections, and a 5-level interrogation plan.</p>
+                </div>
+                <span class="step-state">PENDING</span>
+              </div>
+            </div>
+
+            <div class="panel-card" id="creation-live-log">
+              <div class="panel-header">
+                <h3>Bureau Dispatch Log</h3>
+                <span class="tag-typewriter">LIVE</span>
+              </div>
+              <div id="creation-log-lines" class="creation-log-lines">
+                <p class="muted-empty">Waiting for evidence intake...</p>
+              </div>
+              <div id="creation-error-actions" style="display: none; margin-top: 16px;">
+                <button class="btn-secondary" id="btn-back-to-upload">Return to Upload Evidence</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CRIME SCENE -->
+        <section class="screen" id="screen-crime-scene">
+          <div class="screen-head flex-between">
+            <div>
+              <span class="eyebrow" id="cs-case-code">CASE FILE</span>
+              <h2 id="cs-case-title">Crime Scene Briefing</h2>
+            </div>
+            <button class="btn-primary" id="btn-cs-to-interrogation">Enter Interrogation Room →</button>
+          </div>
+
+          <div class="dossier-paper">
+            <div class="stamp-red">CONFIDENTIAL INCIDENT REPORT</div>
+            <div class="cs-setting" id="cs-setting"></div>
+            <p class="cs-brief" id="cs-brief"></p>
+            <div class="cs-meta-row" id="cs-meta-row"></div>
+          </div>
+
+          <h3 class="section-subhead">Investigation Locations</h3>
+          <div class="locations-grid" id="cs-locations-grid"></div>
+
+          <h3 class="section-subhead">Initial Scene Clues &amp; Unlocked Evidence</h3>
+          <div class="cards-grid" id="cs-initial-evidence"></div>
+        </section>
+
+        <!-- 5. SUSPECT BOARD -->
+        <section class="screen" id="screen-suspect-board">
+          <div class="screen-head flex-between">
+            <div>
+              <span class="eyebrow">CORKBOARD &amp; RED-STRING LINK ANALYSIS</span>
+              <h2>Suspect &amp; Connection Board</h2>
+              <p>Red strings link suspects whose underlying academic concepts share a hidden connection discovered during interrogation.</p>
+            </div>
+            <div class="board-legend">
+              <span class="legend-item"><i class="dot-red"></i> Discovered Red-String Link</span>
+              <span class="legend-item"><i class="dot-gold"></i> Unlocked Suspect</span>
+            </div>
+          </div>
+
+          <div class="corkboard-wrapper" id="corkboard-wrapper">
+            <svg class="red-strings-layer" id="red-strings-svg" aria-hidden="true"></svg>
+            <div class="suspects-board-grid" id="suspects-board-grid"></div>
+          </div>
+
+          <div class="connections-strip" id="board-connections-list"></div>
+        </section>
+
+        <!-- 6. INTERROGATION ROOM -->
+        <section class="screen" id="screen-interrogation">
+          <div class="interrogation-layout">
+            <div class="interrogation-main">
+              <div class="interrogation-header">
+                <div>
+                  <span class="eyebrow" id="int-level-badge">LEVEL 1</span>
+                  <h2 id="int-room-title">Interrogation Room</h2>
+                </div>
+                <div class="int-suspect-tag" id="int-suspect-tag">Lead: --</div>
+              </div>
+
+              <div class="dialogue-feed" id="dialogue-feed"></div>
+
+              <!-- ACTIVE QUESTION INPUT -->
+              <div class="interrogation-composer" id="interrogation-composer">
+                <div class="active-prompt-bar" id="active-prompt-bar">
+                  <span class="prompt-tag">ACTIVE QUESTION</span>
+                  <p id="active-question-text"></p>
+                </div>
+                <textarea id="answer-input" rows="3" placeholder="Type your deduction in your own words using evidence from your notes..."></textarea>
+                <div class="composer-actions">
+                  <button class="btn-ghost-sm" id="btn-reveal-explanation" style="display: none;">
+                    Request Archive Explanation &amp; Advance
+                  </button>
+                  <button class="btn-primary" id="btn-submit-answer">Submit Deduction</button>
+                </div>
+              </div>
+
+              <!-- FINAL INVESTIGATION PANEL -->
+              <div class="final-investigation-box" id="final-investigation-box" style="display: none;">
+                <div class="stamp-red">FINAL TRIBUNAL UNLOCKED</div>
+                <h3>Solve the Mystery Using the Entire Chapter</h3>
+                <p>Review your Suspect Board and Evidence Archive, identify the contradictions, select the culprit, and justify your accusation with syllabus reasoning.</p>
+                <div id="final-feedback-alert" class="alert-box warn" style="display: none;"></div>
+                <div class="form-group">
+                  <label for="final-culprit-select">1. Identify the Fictional Culprit</label>
+                  <select id="final-culprit-select"></select>
+                </div>
+                <div class="form-group">
+                  <label for="final-reasoning-input">2. Explain Contradictions &amp; Connected Syllabus Facts</label>
+                  <textarea id="final-reasoning-input" rows="5" placeholder="Explain which suspect statement contradicted the notes, how the clues connect academically, and why this proves the culprit..."></textarea>
+                </div>
+                <button class="btn-primary full-width" id="btn-submit-final">Deliver Final Verdict</button>
+              </div>
+
+              <!-- CASE SOLVED BANNER -->
+              <div class="solved-banner" id="int-solved-banner" style="display: none;">
+                <h3>CASE CLOSED — VERDICT RECORDED</h3>
+                <p>Your deduction has been archived. Inspect your full academic dossier in the Final Case Report.</p>
+                <button class="btn-primary" id="btn-go-report">Open Final Case Report →</button>
+              </div>
+            </div>
+
+            <!-- SIDE TELEMETRY PANEL -->
+            <aside class="interrogation-telemetry">
+              <div class="panel-card compact">
+                <h4>Mastery Tracker</h4>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar-fill" id="int-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="telemetry-stats">
+                  <div><span>Correct</span><strong id="stat-correct">0</strong></div>
+                  <div><span>Retries</span><strong id="stat-incorrect">0</strong></div>
+                  <div><span>Accuracy</span><strong id="stat-accuracy">100%</strong></div>
+                </div>
+              </div>
+
+              <div class="panel-card compact">
+                <h4>Topics Mastered</h4>
+                <ul class="tag-list green" id="mastered-topics-list">
+                  <li class="muted-empty">Answer leads on your first attempt to master topics.</li>
+                </ul>
+              </div>
+
+              <div class="panel-card compact">
+                <h4>Needs Revision</h4>
+                <ul class="tag-list amber" id="revision-topics-list">
+                  <li class="muted-empty">No flagged concepts yet.</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 7. EVIDENCE ARCHIVE -->
+        <section class="screen" id="screen-archive">
+          <div class="screen-head flex-between">
+            <div>
+              <span class="eyebrow">CLASSIFIED FILING CABINET</span>
+              <h2>Evidence &amp; Witness Archive</h2>
+            </div>
+            <div class="filter-pills">
+              <button class="pill-btn active" data-filter="all">All Files</button>
+              <button class="pill-btn" data-filter="evidence">Evidence</button>
+              <button class="pill-btn" data-filter="witnesses">Witnesses</button>
+              <button class="pill-btn" data-filter="connections">Connections</button>
+            </div>
+          </div>
+
+          <div class="cards-grid" id="archive-grid"></div>
+        </section>
+
+        <!-- 8. FINAL CASE REPORT -->
+        <section class="screen" id="screen-report">
+          <div class="screen-head flex-between no-print">
+            <div>
+              <span class="eyebrow">OFFICIAL DEBRIEFING DOSSIER</span>
+              <h2>Final Case Report</h2>
+            </div>
+            <div class="report-actions" id="report-actions" style="display: none;">
+              <button class="btn-secondary" id="btn-export-md">Download Markdown</button>
+              <button class="btn-primary" id="btn-print-report">Print Dossier</button>
+            </div>
+          </div>
+
+          <div id="report-locked-state" class="panel-card">
+            <h3>Dossier Sealed</h3>
+            <p>Complete the Interrogation Room leads and deliver your Final Investigation verdict to unseal your full academic Case Report, exam questions, and revision checklist.</p>
+          </div>
+
+          <div id="report-content" class="report-dossier" style="display: none;"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- SUSPECT DOSSIER MODAL -->
+  <div class="modal-backdrop" id="suspect-modal" style="display: none;">
+    <div class="modal-card dossier-paper">
+      <button class="modal-close" id="close-suspect-modal" aria-label="Close">×</button>
+      <div class="stamp-mini-dark" id="modal-suspect-status">SUSPECT DOSSIER</div>
+      <h3 id="modal-suspect-name"></h3>
+      <p class="modal-role" id="modal-suspect-role"></p>
+      <div class="modal-concept-badge" id="modal-suspect-concept"></div>
+      <div class="modal-section">
+        <h5>Recorded Alibi</h5>
+        <p id="modal-suspect-alibi"></p>
+      </div>
+      <div class="modal-section">
+        <h5>Suspected Motive</h5>
+        <p id="modal-suspect-motive"></p>
+      </div>
+      <div class="modal-section">
+        <h5>Statement</h5>
+        <p id="modal-suspect-statement"></p>
+      </div>
+      <div class="modal-section contradiction-box" id="modal-suspect-contradiction-wrap" style="display: none;">
+        <h5>Uncovered Contradiction</h5>
+        <p id="modal-suspect-contradiction"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="confirm-modal" style="display: none;">
+    <div class="modal-card dark-modal">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="confirm-cancel">Cancel</button>
+        <button class="btn-primary" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI KEY SETTINGS MODAL (STANDALONE BROWSER MODE) -->
+  <div class="modal-backdrop" id="ai-settings-modal" style="display: none;">
+    <div class="modal-card dark-modal">
+      <button class="modal-close" id="close-ai-settings-modal" aria-label="Close">×</button>
+      <span class="eyebrow">ZERO-INSTALL BROWSER MODE</span>
+      <h3 style="font-family:var(--font-display); margin:0 0 8px;">Configure Bureau AI Key</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin:0 0 16px; line-height:1.5;">
+        Your key is saved only inside this browser's local storage and sent directly to the selected AI provider. Free Google Gemini keys work with PDFs, images, and text.
+      </p>
+      <div class="form-group">
+        <label for="ai-provider-select">AI Provider</label>
+        <select id="ai-provider-select">
+          <option value="gemini">Google Gemini (Recommended — Free Tier, PDFs &amp; Images)</option>
+          <option value="openai">OpenAI / OpenAI-Compatible (OpenRouter, Groq)</option>
+          <option value="anthropic">Anthropic Claude</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ai-api-key-input">API Key</label>
+        <input type="password" id="ai-api-key-input" placeholder="Paste your API key here..." autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label for="ai-model-input">Model Name (Optional)</label>
+        <input type="text" id="ai-model-input" placeholder="gemini-2.5-flash" />
+      </div>
+      <div class="form-group" id="ai-baseurl-group" style="display: none;">
+        <label for="ai-baseurl-input">Custom Base URL (Optional, e.g. OpenRouter/Groq)</label>
+        <input type="text" id="ai-baseurl-input" placeholder="https://api.openai.com/v1" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost-sm" id="btn-clear-ai-key" style="flex:0 auto;">Clear Key</button>
+        <button class="btn-secondary" id="btn-cancel-ai-key">Cancel</button>
+        <button class="btn-primary" id="btn-save-ai-key">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCESS CODE GATE MODAL (HOSTED MULTI-STUDENT MODE) -->
+  <div class="modal-backdrop" id="access-gate-modal" style="display: none;">
+    <div class="modal-card dark-modal">
+      <span class="eyebrow">CLASSIFIED ACCESS CHECK</span>
+      <h3 style="font-family:var(--font-display); margin:0 0 8px;">Enter Bureau Passcode</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin:0 0 16px; line-height:1.5;">
+        This Evidence Room instance requires an access code from your instructor or site owner before opening investigations.
+      </p>
+      <div class="form-group">
+        <label for="access-gate-input">Passcode</label>
+        <input type="password" id="access-gate-input" placeholder="Enter passcode..." autocomplete="off" />
+      </div>
+      <div id="access-gate-error" class="alert-box error" style="display: none;"></div>
+      <div class="modal-actions">
+        <button class="btn-primary full-width" id="btn-access-gate-unlock">Unlock Evidence Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
